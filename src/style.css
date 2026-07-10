@@ -153,26 +153,80 @@ html, body {
   width: min(80vw, 480px);
   height: min(80vw, 480px);
   z-index: 2;
+  perspective: 1000px;
 }
 .wrap-layer {
   position: absolute;
   inset: 0;
-  border-radius: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.7s cubic-bezier(.4,0,.2,1), opacity 0.7s ease;
-  box-shadow: 0 10px 40px rgba(0,0,0,0.35);
-  font-size: 1.05rem;
-  color: var(--deep-purple);
-  font-weight: 600;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  font-family: 'Songti SC', 'STSong', 'SimSun', serif;
+  font-size: 1.3rem;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: #4a2c6d;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.5);
   user-select: none;
+  transition: transform 0.85s cubic-bezier(.55,0,.3,1), opacity 0.7s ease 0.15s, box-shadow 0.85s ease;
+  backface-visibility: hidden;
+}
+.wrap-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+.wrap-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.85s ease;
+  pointer-events: none;
 }
 .wrap-layer.peeled {
-  transform: scale(1.4) rotate(12deg) translateY(-40px);
-  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+}
+
+/* 分条模拟卷曲：每一条独立旋转 + 依次错开延迟，拼出纸张卷起的波浪感 */
+.wrap-strip {
+  pointer-events: none;
+  transition: transform 0.64s cubic-bezier(.22,1,.36,1), opacity 0.6s cubic-bezier(.22,1,.36,1);
+  box-shadow: none;
+  will-change: transform, opacity;
+}
+.wrap-strip::before {
+  display: none;
+}
+.strip-curl-ltr {
+  transform: rotateY(-118deg) rotate(-4deg) translate(20%, -9%) scale(0.93);
+  opacity: 0;
+}
+.strip-curl-rtl {
+  transform: rotateY(118deg) rotate(4deg) translate(-20%, -9%) scale(0.93);
+  opacity: 0;
+}
+.peel-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  pointer-events: none;
+  z-index: 6;
+  animation: sparkFly ease-out forwards;
+}
+@keyframes sparkFly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: var(--spark-end) scale(0.2); }
 }
 .wrap-hint {
   z-index: 2;
@@ -180,17 +234,6 @@ html, body {
   color: var(--gold-soft);
   opacity: 0.85;
 }
-
-.warm-scene {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 1.2s ease;
-}
-.warm-scene.show { opacity: 1; }
 
 /* 通用 */
 .hidden { display: none !important; }
@@ -224,7 +267,7 @@ textarea.wish-input:focus { outline: none; border-color: var(--gold); }
 
 .upload-btn {
   position: fixed;
-  bottom: 1.2rem;
+  bottom: 4.2rem;
   right: 1.2rem;
   z-index: 5;
   padding: 0.6rem 1.2rem;
@@ -234,4 +277,90 @@ textarea.wish-input:focus { outline: none; border-color: var(--gold); }
   color: var(--gold-soft);
   cursor: pointer;
   font-size: 0.9rem;
+}
+.export-btn {
+  bottom: 1.2rem;
+}
+.export-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.replay-btn {
+  position: fixed;
+  top: 1.2rem;
+  left: 1.2rem;
+  z-index: 5;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244,201,93,0.35);
+  background: rgba(26,15,46,0.6);
+  color: var(--gold-soft);
+  opacity: 0.75;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+.replay-btn:hover { opacity: 1; }
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 6, 18, 0.88);
+  backdrop-filter: blur(6px);
+}
+.photo-lightbox img {
+  max-width: 86vw;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+.lightbox-close {
+  position: fixed;
+  top: 1.2rem;
+  right: 1.4rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(244,201,93,0.5);
+  background: rgba(26,15,46,0.85);
+  color: var(--gold-soft);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox-delete {
+  position: fixed;
+  bottom: 2.2rem;
+  left: 50%;
+  transform: translateX(calc(-100% - 0.5rem));
+  padding: 0.55rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,110,110,0.6);
+  background: rgba(60,20,20,0.75);
+  color: #ffb3b3;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.lightbox-download {
+  position: fixed;
+  bottom: 2.2rem;
+  left: 50%;
+  transform: translateX(0.5rem);
+  padding: 0.55rem 1.3rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244,201,93,0.5);
+  background: rgba(26,15,46,0.8);
+  color: var(--gold-soft);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.lightbox-delete.armed {
+  background: rgba(200,50,50,0.9);
+  border-color: #ff6e6e;
+  color: #fff;
 }

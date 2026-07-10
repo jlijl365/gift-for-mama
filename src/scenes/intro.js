@@ -1,5 +1,5 @@
 export function renderIntro(root, onNext, opts = {}) {
-  const titleText = opts.title || '有一份礼物，为你准备了很久';
+  const titleText = opts.title || '有份礼物，想今天送给你';
   const buttonText = opts.buttonText || '开启礼物';
   const bg = document.createElement('div');
   bg.className = 'mystery-bg';
